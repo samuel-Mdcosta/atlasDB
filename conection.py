@@ -45,10 +45,10 @@ def insert_objs(collection, data: dict) -> str | None:
         logging.error("Collection unavailable for insertion.")
         return None
     try:
-        res = collection.insert_one(data)
-        return str(res.inserted_id)
+        res = collection.insert_many(data, ordered=False)
+        return [str(_id) for _id in res.inserted_ids]
     except Exception as e:
-        logging.error(f"Error inserting object: {e}")
+        logging.error(f"Error inserting many objects: {e}")
         return None
 
 def get_embedding_documents(doc_name: str) -> List[dict]:
@@ -66,7 +66,9 @@ def get_all_document_names() -> List[str]:
         return []
     return collection.distinct("doc_name")
 
-insert_objs = insert_objs(collection, data={"doc_name": "teste", "chunk_id": 1, "text": "esse e um teste para ver se tudo roda", "embedding": [0.1, 0.2, 0.3]})
+insert_objs = insert_objs(collection, data=[
+    {"doc_name": "teste", "chunk_id": 1, "text": "esse e um teste para ver se tudo roda", "embedding": [0.1, 0.2, 0.3]}
+])
 
 if insert_objs:
     print(f"Documento inserido com ID: {insert_objs}")
